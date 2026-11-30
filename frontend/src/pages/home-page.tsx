@@ -30,6 +30,7 @@ import { Card } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import { ExerciseDialog } from "@/components/workout/exercise-dialog"
 import { useGym } from "@/context/gym-context"
+import { ActivityContributionGraph } from "@/features/activity-contributions/components/activity-contribution-graph"
 import { useAuth } from "@/features/auth/context/auth-context"
 import { workoutService } from "@/features/workout/api/workout-service"
 import { cn, formatDate } from "@/lib/utils"
@@ -141,7 +142,7 @@ export function HomePage() {
     return <div className="grid min-h-72 place-items-center rounded-2xl border border-destructive/20 bg-destructive/5 p-8 text-center"><div><p className="font-semibold">{t("home.loadError")}</p><Button className="mt-4" variant="outline" onClick={() => void gym.refresh()}>{t("common.retry")}</Button></div></div>
   }
   if (!muscle) {
-    return <div className="mx-auto max-w-xl py-20 text-center"><p className="font-display text-2xl font-bold">{t("home.emptyTitle")}</p><p className="mt-2 text-muted-foreground">{t("home.emptyDescription")}</p></div>
+    return <div className="space-y-7"><div className="mx-auto max-w-xl py-20 text-center"><p className="font-display text-2xl font-bold">{t("home.emptyTitle")}</p><p className="mt-2 text-muted-foreground">{t("home.emptyDescription")}</p></div><ActivityContributionGraph /></div>
   }
 
   function changeMuscle(direction: -1 | 1) {
@@ -247,7 +248,10 @@ export function HomePage() {
       const completed = await workoutService.complete(activeSession.id)
       queryClient.setQueryData(activeSessionKey, null)
       setFinishOpen(false)
-      await gym.refresh()
+      await Promise.all([
+        gym.refresh(),
+        queryClient.invalidateQueries({ queryKey: ["activity-contributions", user?.id] }),
+      ])
       const count = completed.sets.filter((set) => set.completed).length
       toast.success(t("home.finished"), { description: t("home.completedSetsHistory", { count }) })
     } catch (error) {
@@ -325,6 +329,8 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      <ActivityContributionGraph />
 
       {editingExercise && <ExerciseDialog key={`${activeSession?.id}-${editingExercise.id}`} exercise={editingExercise} open onOpenChange={(open) => !open && setEditingExercise(null)} onSave={saveExercise} onSetCompletionChange={saveSetCompletion} />}
 

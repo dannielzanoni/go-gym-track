@@ -102,3 +102,22 @@ type CardioWeekSummary struct {
 	Calories        int                `json:"calories"`
 	Days            []CardioDaySummary `json:"days"`
 }
+
+type ActivityContributionDay struct {
+	Date           string   `json:"date"`
+	ActivityCount  int      `json:"activityCount"`
+	WorkoutCount   int      `json:"workoutCount"`
+	CardioCount    int      `json:"cardioCount"`
+	HasWorkout     bool     `json:"hasWorkout"`
+	HasCardio      bool     `json:"hasCardio"`
+	CardioTypes    []string `json:"cardioTypes"`
+	IntensityLevel int      `json:"intensityLevel"`
+}
+
+type ActivityContributionResponse struct {
+	From            string                    `json:"from"`
+	To              string                    `json:"to"`
+	TotalActiveDays int                       `json:"totalActiveDays"`
+	TotalActivities int                       `json:"totalActivities"`
+	Days            []ActivityContributionDay `json:"days"`
+}

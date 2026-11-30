@@ -43,13 +43,14 @@ func main() {
 	authService := services.NewAuthService(userRepository, refreshRepository, tokens, appConfig.RefreshTokenTTL)
 
 	router := httpserver.NewRouter(appConfig, pool, tokens, httpserver.Handlers{
-		Auth:           handlers.NewAuthHandler(authService, appConfig.CookieSecure, appConfig.RefreshTokenTTL),
-		Cardio:         handlers.NewCardioHandler(repositories.NewCardioRepository(pool)),
-		TrainingPlan:   handlers.NewTrainingPlanHandler(repositories.NewTrainingPlanRepository(pool)),
-		Muscle:         handlers.NewMuscleHandler(repositories.NewMuscleRepository(pool)),
-		Exercise:       handlers.NewExerciseHandler(repositories.NewExerciseRepository(pool)),
-		ExerciseSet:    handlers.NewExerciseSetHandler(repositories.NewExerciseSetRepository(pool)),
-		WorkoutSession: handlers.NewWorkoutSessionHandler(repositories.NewWorkoutSessionRepository(pool)),
+		ActivityContribution: handlers.NewActivityContributionHandler(repositories.NewActivityContributionRepository(pool)),
+		Auth:                 handlers.NewAuthHandler(authService, appConfig.CookieSecure, appConfig.RefreshTokenTTL),
+		Cardio:               handlers.NewCardioHandler(repositories.NewCardioRepository(pool)),
+		TrainingPlan:         handlers.NewTrainingPlanHandler(repositories.NewTrainingPlanRepository(pool)),
+		Muscle:               handlers.NewMuscleHandler(repositories.NewMuscleRepository(pool)),
+		Exercise:             handlers.NewExerciseHandler(repositories.NewExerciseRepository(pool)),
+		ExerciseSet:          handlers.NewExerciseSetHandler(repositories.NewExerciseSetRepository(pool)),
+		WorkoutSession:       handlers.NewWorkoutSessionHandler(repositories.NewWorkoutSessionRepository(pool)),
 	})
 
 	if err := router.Run(appConfig.HTTPAddr); err != nil {

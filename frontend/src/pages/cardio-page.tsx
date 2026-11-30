@@ -89,6 +89,7 @@ export function CardioPage() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: recentKey }),
         queryClient.invalidateQueries({ queryKey: weeklyKey }),
+        queryClient.invalidateQueries({ queryKey: ["activity-contributions", user?.id] }),
       ])
       setDialogOpen(false)
       toast.success(t("cardio.registered"))

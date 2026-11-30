@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from "react"
-import { BarChart3, CheckCircle2, Link2 } from "lucide-react"
+import { BarChart3, CheckCircle2, ChevronDown, ChevronUp, Link2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 import { Badge } from "@/components/ui/badge"
@@ -123,7 +123,7 @@ export function ExerciseDialog({ exercise, open, onOpenChange, onSave, onSetComp
             <Link2 /> {keepWeight ? t("exerciseDialog.weightLinked") : t("exerciseDialog.keepWeight")}
           </Button>
           <div className="hidden grid-cols-[42px_1fr_1fr_42px] gap-3 px-3 pb-2 text-xs font-semibold uppercase tracking-[.14em] text-muted-foreground sm:grid">
-            <span>{t("exerciseDialog.done")}</span><span>{t("exerciseDialog.repetitions")}</span><span>{t("exerciseDialog.weight")}</span><span>{t("exerciseDialog.historyShort")}</span>
+            <span>{t("exerciseDialog.historyShort")}</span><span>{t("exerciseDialog.repetitions")}</span><span>{t("exerciseDialog.weight")}</span><span className="text-center">{t("exerciseDialog.done")}</span>
           </div>
           <div className="space-y-3">
             {draft.sets.map((set, index) => {
@@ -132,19 +132,22 @@ export function ExerciseDialog({ exercise, open, onOpenChange, onSave, onSetComp
               return (
                 <div key={set.id} className="overflow-hidden rounded-2xl border border-border bg-card/70">
                   <div className="grid grid-cols-[36px_minmax(0,1fr)_minmax(0,1fr)_38px] items-end gap-1.5 p-2.5 min-[380px]:grid-cols-[44px_minmax(0,1fr)_minmax(0,1fr)_40px] min-[380px]:gap-2 min-[380px]:p-3 sm:gap-3">
-                    <div className="flex h-10 flex-col items-center justify-center gap-1">
-                      <Checkbox
-                        checked={set.completed}
-                        disabled={savingSetIds.has(set.id)}
-                        onCheckedChange={(checked: boolean) => void changeSetCompletion(set.id, checked)}
-                        aria-label={t("exerciseDialog.markSetDone", { number: index + 1 })}
-                        className="size-5"
-                      />
-                      <span className="text-[10px] font-bold text-muted-foreground">{index + 1}</span>
-                    </div>
+                    <Button type="button" variant={chartOpen ? "default" : "outline"} size="icon" className="mb-4 size-9 min-[380px]:size-10" onClick={() => setChartSetId(chartOpen ? null : set.id)} aria-label={t("exerciseDialog.viewProgress", { number: index + 1 })}>
+                      <BarChart3 />
+                    </Button>
                     <div className="space-y-1.5">
                       <Label htmlFor={`reps-${set.id}`} className="text-[10px] uppercase tracking-wide text-muted-foreground sm:sr-only">{t("exerciseDialog.repetitions")}</Label>
-                      <Input id={`reps-${set.id}`} type="number" min="0" inputMode="numeric" value={set.reps || ""} onChange={(event) => updateSet(set.id, { reps: numberValue(event.target.value) })} className="h-10 text-center font-mono text-base font-bold" />
+                      <div className="flex h-10 gap-1">
+                        <Input id={`reps-${set.id}`} type="number" min="0" inputMode="numeric" value={set.reps || ""} onChange={(event) => updateSet(set.id, { reps: numberValue(event.target.value) })} className="h-full [appearance:textfield] px-1 text-center font-mono text-base font-bold [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
+                        <div className="grid w-6 shrink-0 grid-rows-2 gap-0.5 sm:w-7">
+                          <Button type="button" variant="outline" size="icon" className="h-full w-full rounded-sm" onClick={() => updateSet(set.id, { reps: set.reps + 1 })} aria-label={t("exerciseDialog.increaseReps", { number: index + 1 })}>
+                            <ChevronUp className="size-3.5" />
+                          </Button>
+                          <Button type="button" variant="outline" size="icon" className="h-full w-full rounded-sm" disabled={set.reps <= 0} onClick={() => updateSet(set.id, { reps: Math.max(0, set.reps - 1) })} aria-label={t("exerciseDialog.decreaseReps", { number: index + 1 })}>
+                            <ChevronDown className="size-3.5" />
+                          </Button>
+                        </div>
+                      </div>
                       <p className="truncate text-center text-[10px] text-muted-foreground">{t("exerciseDialog.previousReps", { value: previous?.reps ?? "—" })}</p>
                     </div>
                     <div className="space-y-1.5">
@@ -152,9 +155,18 @@ export function ExerciseDialog({ exercise, open, onOpenChange, onSave, onSetComp
                       <Input id={`weight-${set.id}`} type="number" min="0" step="0.5" inputMode="decimal" value={set.weight || ""} onChange={(event) => updateSet(set.id, { weight: numberValue(event.target.value) })} className="h-10 text-center font-mono text-base font-bold" />
                       <p className="truncate text-center text-[10px] text-muted-foreground">{t("exerciseDialog.previousWeight", { value: previous?.weight ?? "—" })}</p>
                     </div>
-                    <Button type="button" variant={chartOpen ? "default" : "outline"} size="icon" className="mb-4 size-9 min-[380px]:size-10" onClick={() => setChartSetId(chartOpen ? null : set.id)} aria-label={t("exerciseDialog.viewProgress", { number: index + 1 })}>
-                      <BarChart3 />
-                    </Button>
+                    <div className="flex flex-col items-center gap-1.5">
+                      <div className="flex h-10 items-center justify-center">
+                        <Checkbox
+                          checked={set.completed}
+                          disabled={savingSetIds.has(set.id)}
+                          onCheckedChange={(checked: boolean) => void changeSetCompletion(set.id, checked)}
+                          aria-label={t("exerciseDialog.markSetDone", { number: index + 1 })}
+                          className="size-[26px] [&_svg]:size-[18.2px]"
+                        />
+                      </div>
+                      <span className="text-[10px] font-bold text-muted-foreground">{index + 1}</span>
+                    </div>
                   </div>
                   {chartOpen && (
                     <div className="border-t border-border bg-background/45 p-4">

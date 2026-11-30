@@ -15,13 +15,14 @@ import (
 )
 
 type Handlers struct {
-	Auth           *handlers.AuthHandler
-	Cardio         *handlers.CardioHandler
-	TrainingPlan   *handlers.TrainingPlanHandler
-	Muscle         *handlers.MuscleHandler
-	Exercise       *handlers.ExerciseHandler
-	ExerciseSet    *handlers.ExerciseSetHandler
-	WorkoutSession *handlers.WorkoutSessionHandler
+	ActivityContribution *handlers.ActivityContributionHandler
+	Auth                 *handlers.AuthHandler
+	Cardio               *handlers.CardioHandler
+	TrainingPlan         *handlers.TrainingPlanHandler
+	Muscle               *handlers.MuscleHandler
+	Exercise             *handlers.ExerciseHandler
+	ExerciseSet          *handlers.ExerciseSetHandler
+	WorkoutSession       *handlers.WorkoutSessionHandler
 }
 
 func NewRouter(appConfig config.Config, pool *pgxpool.Pool, tokens *auth.TokenService, h Handlers) *gin.Engine {
@@ -63,6 +64,7 @@ func NewRouter(appConfig config.Config, pool *pgxpool.Pool, tokens *auth.TokenSe
 	protected := api.Group("")
 	protected.Use(middleware.Authenticate(tokens))
 	protected.GET("/auth/me", h.Auth.Me)
+	protected.GET("/activity-contributions", h.ActivityContribution.Get)
 	protected.GET("/cardio-records", h.Cardio.List)
 	protected.GET("/cardio-records/weekly", h.Cardio.Weekly)
 	protected.POST("/cardio-records", h.Cardio.Create)
